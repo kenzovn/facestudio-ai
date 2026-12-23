@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#090e1a" />
+  <title>FaceStudio AI — 24/7 Edge 3D</title>
+  <style>
+    :root { --bg:#090e1a; --card:#131c31; --border:#273655; --txt:#f8fafc; --sub:#94a3b8; --pri:#3b82f6; --ok:#10b981; --warn:#f59e0b; --err:#ef4444; }
+    * { box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; background:var(--bg); color:var(--txt); padding:12px; max-width:800px; margin-inline:auto; padding-bottom:76px; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+    .brand { font-weight:800; font-size:1.05rem; letter-spacing:0.2px; }
+    .engine-pill { font-size:0.7rem; padding:4px 9px; border-radius:99px; background:#1e293b; border:1px solid var(--border); color:#93c5fd; font-weight:600; }
+    .stepper { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:14px; }
+    .st-item { background:#0e1526; border:1px solid var(--border); border-radius:10px; padding:7px 5px; text-align:center; font-size:0.7rem; color:var(--sub); }
+    .st-item.active { border-color:var(--pri); background:#172554; color:#fff; font-weight:700; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:15px; padding:14px; margin-bottom:13px; }
+    .consent-bar { background:#0f172a; border:1px dashed #3b82f6; border-radius:11px; padding:9px 11px; font-size:0.74rem; color:#cbd5e1; margin-bottom:12px; line-height:1.4; }
+
+    .mode-grid { display:grid; grid-template-columns:1fr; gap:10px; margin-top:10px; }
+    @media(min-width:560px){ .mode-grid { grid-template-columns:1.15fr 0.85fr; } }
+    .mode-card { border:2px solid var(--border); border-radius:13px; padding:12px; background:#0c1324; cursor:pointer; transition:0.15s; }
+    .mode-card.active { border-color:var(--pri); background:#132347; }
+    .rec-pill { display:inline-block; background:linear-gradient(90deg,#059669,#10b981); color:#fff; font-size:0.67rem; font-weight:800; padding:3px 8px; border-radius:99px; margin-bottom:5px; }
+
+    .cam-wrap { position:relative; width:100%; max-width:395px; margin:10px auto; aspect-ratio:3/4; background:#050811; border-radius:18px; overflow:hidden; border:2px solid var(--border); }
+    .cam-wrap.hold { border-color:var(--ok); box-shadow:0 0 20px rgba(16,185,129,0.45); }
+    #camVideo { width:100%; height:100%; object-fit:cover; transform:scaleX(-1); display:block; }
+    #meshCanvas { position:absolute; inset:0; width:100%; height:100%; transform:scaleX(-1); pointer-events:none; }
+    .cam-overlay { position:absolute; inset:0; pointer-events:none; display:flex; flex-direction:column; justify-content:space-between; padding:11px; }
+    .hud-top,.hud-bottom { background:rgba(9,14,26,0.8); backdrop-filter:blur(6px); padding:8px 11px; border-radius:11px; border:1px solid rgba(255,255,255,0.12); }
+    .hud-bottom { text-align:center; }
+    .hold-bar { height:5px; background:#1e293b; border-radius:99px; overflow:hidden; margin-top:6px; }
+    .hold-fill { height:100%; width:0%; background:var(--ok); transition:width 0.14s; }
+    .flash-fx { position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; transition:opacity 0.2s; }
+
+    .pose-pills { display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; margin-top:8px; }
+    .p-pill { white-space:nowrap; font-size:0.74rem; padding:6px 10px; border-radius:99px; border:1px solid var(--border); background:#0c1324; color:var(--sub); cursor:pointer; }
+    .p-pill.cur { border-color:var(--pri); background:#1d4ed8; color:#fff; font-weight:700; }
+    .p-pill.done { border-color:#059669; color:#6ee7b7; }
+
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:12px 14px; border-radius:11px; border:none; font-weight:700; font-size:0.89rem; cursor:pointer; color:#fff; background:var(--pri); width:100%; }
+    .btn.ok { background:var(--ok); }
+    .btn.sec { background:#26344f; }
+    .btn.danger { background:#7f1d1d; }
+    .btn:disabled { opacity:0.4; cursor:not-allowed; }
+
+    .zones-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:9px; }
+    @media(min-width:580px){ .zones-grid { grid-template-columns:repeat(3,1fr); } }
+    .z-card { background:#0c1324; border:1.5px solid var(--border); border-radius:12px; padding:10px; text-align:center; cursor:pointer; }
+    .z-card.covered { border-color:var(--ok); background:#07231c; }
+    .z-visual { width:64px; height:64px; margin:0 auto 6px; border-radius:50%; background:#16223b; display:flex; align-items:center; justify-content:center; overflow:hidden; border:1px solid #334155; }
+    .z-visual img { width:100%; height:100%; object-fit:cover; }
+    .z-tag { display:inline-block; font-size:0.68rem; font-weight:700; padding:2px 8px; border-radius:99px; }
+    .z-tag.ok { background:#059669; color:#fff; }
+    .z-tag.miss { background:#7c2d12; color:#fed7aa; }
+
+    .bank-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(145px,1fr)); gap:9px; }
+    .b-item { background:#0c1324; border:1px solid var(--border); border-radius:11px; overflow:hidden; }
+    .b-item.bad { border-color:var(--err); }
+    .b-item img { width:100%; aspect-ratio:1/1; object-fit:cover; display:block; }
+    .b-meta { padding:7px; font-size:0.71rem; line-height:1.38; }
+    .mini-tag { display:inline-block; padding:1px 5px; border-radius:4px; font-size:0.65rem; background:#1e3a8a; margin:2px 2px 0 0; }
+    .b-actions { display:flex; gap:4px; padding:0 7px 7px; }
+    .b-actions button { flex:1; padding:5px; font-size:0.69rem; border-radius:6px; border:1px solid var(--border); background:#1e293b; color:#fff; cursor:pointer; }
+    .rej-box { background:#2a1215; border:1px solid #991b1b; border-radius:11px; padding:10px 12px; margin-top:10px; font-size:0.79rem; display:none; }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="brand">🎭 FaceStudio AI</div>
+    <div class="engine-pill" id="engineStatus">⏳ Đang nạp AI 3D trên máy...</div>
+  </div>
+
+  <div class="stepper">
+    <div class="st-item active">1. Thu thập mặt 3D</div>
+    <div class="st-item">2. Ảnh thử & Chẩn đoán</div>
+    <div class="st-item">3. Điêu khắc ngũ quan</div>
+    <div class="st-item">4. Tạo & Xuất ảnh</div>
+  </div>
+
+  <div class="consent-bar">
+    🔒 <b>Chế độ Bảo mật Edge-First:</b> Toàn bộ quá trình quét lưới 478 điểm 3D ở Bước 1 xử lý trực tiếp trên chip thiết bị của bạn và lưu cục bộ trên máy — không tải ảnh thô lên máy chủ ở bước này. Bạn có thể xóa sạch dữ liệu bất cứ lúc nào bằng nút ở cuối trang.
+  </div>
+
+  <div class="card">
+    <div style="font-weight:800;font-size:1.01rem;">Bước 1: Chọn phương thức cung cấp khuôn mặt</div>
+    <div style="font-size:0.78rem;color:var(--sub);margin-top:3px;">Thu thập đủ 6 bức ảnh riêng biệt tương ứng 6 góc & biểu cảm chuẩn:</div>
+
+    <div class="mode-grid">
+      <div class="mode-card active" id="modeCardLive" onclick="switchMode('live')">
+        <span class="rec-pill">★ RECOMMENDED / KHUYÊN DÙNG</span>
+        <div style="font-weight:700;font-size:0.93rem;margin-bottom:3px;">📷 Phương án 1: Quét lưới 3D & Tự động chụp</div>
+        <div style="font-size:0.76rem;color:var(--sub);line-height:1.36;">Lưới 478 điểm bám theo mặt ở tốc độ cao, đo cơ cười Blendshapes chính xác và tự chụp khi đúng góc.</div>
+      </div>
+
+      <div class="mode-card" id="modeCardUpload" onclick="switchMode('upload')">
+        <span class="rec-pill" style="background:#334155;color:#cbd5e1;">LỰA CHỌN THAY THẾ</span>
+        <div style="font-weight:700;font-size:0.93rem;margin-bottom:3px;">🖼️ Phương án 2: Tải ảnh sẵn từ Thư viện</div>
+        <div style="font-size:0.76rem;color:var(--sub);line-height:1.36;">Chọn nhiều ảnh chân dung rõ nét trong máy theo 6 hình mẫu minh họa bên dưới để kiểm định.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHƯƠNG ÁN 1: CAMERA QUÉT LƯỚI 3D TRỰC TIẾP TRÊN ĐIỆN THOẠI -->
+  <div class="card" id="panelLive">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <div style="font-weight:700;font-size:0.92rem;">🎯 Trạm Quét 3D On-Device</div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn sec" id="meshToggleBtn" style="width:auto;padding:7px 10px;font-size:0.74rem;" onclick="toggleMeshOverlay()">🕸️ Lưới 3D: Bật</button>
+        <button class="btn" id="camToggleBtn" style="width:auto;padding:7px 12px;font-size:0.78rem;" onclick="toggleCamera()">▶️ Bật Camera</button>
+      </div>
+    </div>
+
+    <div class="pose-pills" id="posePills"></div>
+
+    <div class="cam-wrap" id="camWrap">
+      <video id="camVideo" autoplay playsinline muted></video>
+      <canvas id="meshCanvas" width="360" height="480"></canvas>
+      <div class="flash-fx" id="flashFx"></div>
+      <div class="cam-overlay">
+        <div class="hud-top">
+          <div style="font-weight:700;font-size:0.86rem;color:#60a5fa;" id="hudPoseTitle">1. Chính diện chuẩn (Anchor)</div>
+          <div style="font-size:0.75rem;color:#e2e8f0;margin-top:2px;" id="hudPoseGuide">Bấm "Bật Camera" ở góc trên để bắt đầu quét tự động.</div>
+        </div>
+
+        <div id="svgGuideOverlay" style="width:200px;height:235px;margin:auto;opacity:0.82;"></div>
+
+        <div class="hud-bottom">
+          <div style="font-weight:700;font-size:0.84rem;color:#93c5fd;" id="hudMsg">Camera đang tắt</div>
+          <div style="font-size:0.7rem;color:var(--sub);margin-top:3px;" id="hudMetrics">Giữ máy cách mặt 50–70cm • Ánh sáng chiếu đều</div>
+          <div class="hold-bar"><div class="hold-fill" id="holdFill"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn sec" id="manualSnapBtn" disabled onclick="captureHighRes(false)">📸 Chụp thủ công góc này</button>
+  </div>
+
+  <!-- PHƯƠNG ÁN 2: TẢI ẢNH TỪ THƯ VIỆN -->
+  <div class="card" id="panelUpload" style="display:none;">
+    <div style="font-weight:700;font-size:0.94rem;">🖼️ Tải ảnh chân dung theo 6 tư thế minh họa</div>
+    <ul style="margin:6px 0 12px;padding-left:18px;font-size:0.78rem;color:#cbd5e1;line-height:1.45;">
+      <li>Chọn ảnh rõ nét, chỉ có <b>1 khuôn mặt của bạn</b>, không đeo kính râm hoặc che mặt.</li>
+      <li>Ưu tiên ảnh chụp cách mặt từ <b>50cm trở lên</b>, hai bên má sáng đều nhau.</li>
+      <li>Cần đủ 6 ảnh độc lập cho 6 ô: <b>Chính diện thả lỏng, Nghiêng 3/4 hai bên, Ngước nhẹ, Cúi nhẹ và Cười tươi</b>.</li>
+    </ul>
+    <input type="file" id="galleryInput" accept="image/*" multiple hidden />
+    <button class="btn" id="uploadTriggerBtn" onclick="document.getElementById('galleryInput').click()">📂 Chọn nhiều ảnh từ Điện thoại / Máy tính</button>
+    <div id="uploadProg" style="display:none;margin-top:10px;font-size:0.82rem;color:#60a5fa;font-weight:600;"></div>
+    <div class="rej-box" id="rejBox">
+      <div style="font-weight:700;color:#fca5a5;margin-bottom:4px;">⚠️ Ảnh chưa đạt chuẩn bị lọc ra:</div>
+      <ul id="rejList" style="margin:0;padding-left:18px;"></ul>
+    </div>
+  </div>
+
+  <!-- BẢN ĐỒ 6 TƯ THẾ MINH HỌA -->
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="font-weight:700;font-size:0.93rem;">📐 Bản đồ 6 Tư thế Độc lập (<span id="zoneProgressTxt">0/6</span>)</div>
+      <span style="font-size:0.72rem;color:var(--sub);">Chạm vào ô để quét góc đó</span>
+    </div>
+    <div class="zones-grid" id="zonesGrid"></div>
+  </div>
+
+  <!-- CỔNG XÁC NHẬN SANG BƯỚC 2 -->
+  <div class="card">
+    <div id="gateTitle" style="font-weight:800;font-size:0.95rem;">Đang kiểm tra kho hồ sơ trên máy...</div>
+    <div id="gateDesc" style="font-size:0.8rem;color:#cbd5e1;margin-top:4px;line-height:1.42;"></div>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+      <button class="btn ok" id="lockStep1Btn" disabled onclick="lockStep1()">🔒 Chốt Hồ sơ 6 Góc & Sẵn sàng sang Bước 2 →</button>
+      <button class="btn danger" style="width:auto;" onclick="resetAll()">🗑️ Xóa toàn bộ dữ liệu mặt</button>
+    </div>
+  </div>
+
+  <!-- KHO ẢNH CỤC BỘ (INDEXEDDB) -->
+  <div class="card">
+    <div style="font-weight:700;font-size:0.91rem;margin-bottom:10px;">🗂️ Ảnh đã lưu trên thiết bị (<span id="bankCountTxt">0</span>)</div>
+    <div class="bank-grid" id="bankGrid"></div>
+  </div>
+
+<script type="module">
+import { FaceLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+
+const ZONES = [
+  { key:"frontal", step:1, title:"1. Chính diện chuẩn", short:"Chính diện", guide:"Nhìn thẳng giữa ống kính, thả lỏng miệng (không cười), cách máy 50–70cm." },
+  { key:"left_34", step:2, title:"2. Nghiêng 3/4 Trái", short:"3/4 Trái", guide:"Quay mặt sang phía TRÁI màn hình khoảng 25°–34° (vẫn thấy rõ hai mắt)." },
+  { key:"right_34", step:3, title:"3. Nghiêng 3/4 Phải", short:"3/4 Phải", guide:"Quay mặt sang phía PHẢI màn hình khoảng 25°–34° để lấy gò má còn lại." },
+  { key:"pitch_up", step:4, title:"4. Ngước nhẹ lên", short:"Ngước lên", guide:"Mặt hướng thẳng và nâng nhẹ cằm lên trên một chút để lấy chóp mũi & gầm cằm." },
+  { key:"pitch_down", step:5, title:"5. Cúi nhẹ xuống", short:"Cúi xuống", guide:"Hạ nhẹ cằm xuống dưới (mắt nhìn về camera) để lấy sống mũi & mí mắt." },
+  { key:"smile", step:6, title:"6. Cười tươi tự nhiên", short:"Cười tươi", guide:"Nhìn thẳng vào camera và cười tươi rõ nét (cơ miệng mở rộng / lộ răng)." }
+];
+const ZONE_NAMES = Object.fromEntries(ZONES.map(z => [z.key, z.short]));
+
+// ================= KHO LƯU TRỮ CỤC BỘ INDEXEDDB (TƯƠNG THÍCH SAFARI IOS) =================
+const DB_NAME = "FaceStudioEdgeDB_v1";
+const STORE_PHOTOS = "face_photos";
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(STORE_PHOTOS)) {
+        db.createObjectStore(STORE_PHOTOS, { keyPath: "id" });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function dbGetAll() {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_PHOTOS, "readonly");
+    const req = tx.objectStore(STORE_PHOTOS).getAll();
+    req.onsuccess = () => resolve((req.result || []).sort((a, b) => a.createdAt - b.createdAt));
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function dbPut(record) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_PHOTOS, "readwrite");
+    tx.objectStore(STORE_PHOTOS).put(record);
+    tx.oncomplete = () => resolve(true);
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function dbDelete(id) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_PHOTOS, "readwrite");
+    tx.objectStore(STORE_PHOTOS).delete(id);
+    tx.oncomplete = () => resolve(true);
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function dbClear() {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_PHOTOS, "readwrite");
+    tx.objectStore(STORE_PHOTOS).clear();
+    tx.oncomplete = () => resolve(true);
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+// ================= KHỞI TẠO ENGINE GOOGLE MEDIAPIPE 478 ĐIỂM 3D + 52 BLENDSHAPES =================
+let landmarker = null;
+let showMesh = true;
+let currentMode = "live";
+let targetZoneKey = "frontal";
+let cachedRecords = [];
+let currentReport = null;
+
+let mediaStream = null;
+let loopActive = false;
+let holdStreak = 0;
+let cooldownUntil = 0;
+let captureBusy = false;
+
+const probeCanvas = document.createElement("canvas");
+probeCanvas.width = 360;
+probeCanvas.height = 480;
+
+async function initMediaPipe() {
+  const pill = document.getElementById("engineStatus");
+  try {
+    const vision = await FilesetResolver.forVisionTasks(
+      "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+    );
+    try {
+      landmarker = await FaceLandmarker.createFromOptions(vision, {
+        baseOptions: {
+          modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+          delegate: "GPU"
+        },
+        runningMode: "IMAGE",
+        numFaces: 2,
+        outputFaceBlendshapes: true,
+        outputFacialTransformationMatrixes: true
+      });
+      pill.textContent = "⚡ Edge 3D: GPU On-Device";
+    } catch (_) {
+      landmarker = await FaceLandmarker.createFromOptions(vision, {
+        baseOptions: {
+          modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+          delegate: "CPU"
+        },
+        runningMode: "IMAGE",
+        numFaces: 2,
+        outputFaceBlendshapes: true,
+        outputFacialTransformationMatrixes: true
+      });
+      pill.textContent = "⚡ Edge 3D: CPU On-Device";
+    }
+    pill.style.color = "#6ee7b7";
+  } catch (err) {
+    pill.textContent = "❌ Lỗi nạp model 3D";
+    pill.style.color = "#fca5a5";
+    console.error(err);
+  }
+}
+
+// ================= TOÁN HỌC ĐO GÓC 3D, CHẤT LƯỢNG ẢNH & CƠ MẶT BLENDSHAPES =================
+function getAnchorRecord(records) {
+  if (!records || !records.length) return null;
+  let best = null, bestCost = 1e9;
+  for (const r of records) {
+    const sm = (r.manualSmile !== null && r.manualSmile !== undefined) ? r.manualSmile : r.smile;
+    const pen = (Math.abs(r.yaw) <= 14 && Math.abs(r.pitch) <= 13) ? 0 : 45;
+    const c = pen + Math.abs(r.yaw) * 1.2 + Math.abs(r.pitch) * 1.3 + Math.abs(r.roll) * 0.5 + (sm ? 14 : 0);
+    if (c < bestCost) { bestCost = c; best = r; }
+  }
+  return best;
+}
+
+function measureCropQuality(canvas, bbox) {
+  const w = canvas.width, h = canvas.height;
+  const x1 = Math.max(0, Math.floor(bbox.x1 * w));
+  const y1 = Math.max(0, Math.floor(bbox.y1 * h));
+  const x2 = Math.min(w, Math.ceil(bbox.x2 * w));
+  const y2 = Math.min(h, Math.ceil(bbox.y2 * h));
+  const fw = Math.max(16, x2 - x1), fh = Math.max(16, y2 - y1);
+
+  const qc = document.createElement("canvas");
+  qc.width = 160; qc.height = 160;
+  const qctx = qc.getContext("2d", { willReadFrequently: true });
+  qctx.drawImage(canvas, x1, y1, fw, fh, 0, 0, 160, 160);
+  const data = qctx.getImageData(0, 0, 160, 160).data;
+
+  const gray = new Float32Array(160 * 160);
+  let sum = 0, leftSum = 0, rightSum = 0;
+  for (let y = 0; y < 160; y++) {
+    for (let x = 0; x < 160; x++) {
+      const idx = (y * 160 + x) * 4;
+      const g = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+      gray[y * 160 + x] = g;
+      sum += g;
+      if (x < 80) leftSum += g; else rightSum += g;
+    }
+  }
+  const luma = sum / (160 * 160);
+  const lightAsym = (rightSum - leftSum) / (80 * 160);
+
+  let lapSum = 0, lapSq = 0, cnt = 0;
+  for (let y = 1; y < 159; y++) {
+    for (let x = 1; x < 159; x++) {
+      const c = gray[y * 160 + x];
+      const lap = gray[(y - 1) * 160 + x] + gray[(y + 1) * 160 + x] + gray[y * 160 + x - 1] + gray[y * 160 + x + 1] - 4 * c;
+      lapSum += lap;
+      lapSq += lap * lap;
+      cnt++;
+    }
+  }
+  const meanLap = lapSum / cnt;
+  const sharpness = Math.max(0, (lapSq / cnt) - meanLap * meanLap);
+
+  return {
+    faceMinPx: Math.min(fw, fh),
+    sharpness: Math.round(sharpness * 10) / 10,
+    luma: Math.round(luma * 10) / 10,
+    lightAsym: Math.round(lightAsym * 10) / 10
+  };
+}
+
+function computeBioSignature(lm) {
+  const dist3 = (a, b) => Math.hypot(lm[a].x - lm[b].x, lm[a].y - lm[b].y, (lm[a].z - lm[b].z) * 0.6);
+  const base = Math.max(1e-4, dist3(33, 263));
+  const ratios = [
+    dist3(133, 362) / base,
+    dist3(168, 1) / base,
+    dist3(102, 331) / base,
+    dist3(1, 152) / base,
+    dist3(10, 168) / base,
+    dist3(234, 454) / base,
+    dist3(172, 397) / base
+  ];
+  const norm = Math.hypot(...ratios) || 1;
+  return ratios.map(v => Math.round((v / norm) * 10000) / 10000);
+}
+
+function cosineSim(a, b) {
+  if (!a || !b || a.length !== b.length) return 1;
+  let dot = 0, na = 0, nb = 0;
+  for (let i = 0; i < a.length; i++) {
+    dot += a[i] * b[i]; na += a[i] * a[i]; nb += b[i] * b[i];
+  }
+  return dot / (Math.sqrt(na * nb) || 1);
+}
+
+function analyzeDetection(res, canvas, anchorRec) {
+  const lm = res.faceLandmarks[0];
+  let minX = 1, minY = 1, maxX = 0, maxY = 0;
+  for (const p of lm) {
+    if (p.x < minX) minX = p.x;
+    if (p.y < minY) minY = p.y;
+    if (p.x > maxX) maxX = p.x;
+    if (p.y > maxY) maxY = p.y;
+  }
+  const bw = maxX - minX, bh = maxY - minY;
+  const faceRatio = Math.max(bw, bh);
+  const q = measureCropQuality(canvas, { x1: minX, y1: minY, x2: maxX, y2: maxY });
+
+  const dxEye = lm[263].x - lm[33].x;
+  const dyEye = lm[263].y - lm[33].y;
+  const rollRad = Math.atan2(dyEye, Math.max(1e-4, Math.abs(dxEye)));
+  const rollDeg = rollRad * 180 / Math.PI;
+
+  const midEyeX = (lm[33].x + lm[263].x) * 0.5;
+  const midEyeY = (lm[33].y + lm[263].y) * 0.5;
+  const eyeDist = Math.max(1e-4, Math.hypot(dxEye, dyEye));
+  const cosR = Math.cos(-rollRad), sinR = Math.sin(-rollRad);
+  const derot = (pt) => {
+    const vx = pt.x - midEyeX, vy = pt.y - midEyeY;
+    return { x: vx * cosR - vy * sinR, y: vx * sinR + vy * cosR };
+  };
+
+  const noseR = derot(lm[1]);
+  const mouthLR = derot(lm[61]);
+  const mouthRR = derot(lm[291]);
+
+  let yawMag = Math.abs(noseR.x / (eyeDist * 0.5)) * 34.0;
+  if (res.facialTransformationMatrixes && res.facialTransformationMatrixes.length > 0) {
+    const m = res.facialTransformationMatrixes[0].data;
+    yawMag = Math.atan2(Math.abs(m[8]), Math.hypot(m[9], m[10])) * 180 / Math.PI;
+  }
+  const screenYaw = (noseR.x >= 0) ? -yawMag : yawMag;
+
+  const mouthMidY = Math.max(1e-4, (mouthLR.y + mouthRR.y) * 0.5);
+  const vRatio = noseR.y / mouthMidY;
+  const baseV = (anchorRec && anchorRec.vRatio) ? Math.min(0.65, Math.max(0.47, anchorRec.vRatio)) : 0.555;
+  const pitchDeg = (baseV - vRatio) * 122.0;
+
+  let smileScore = 0;
+  if (res.faceBlendshapes && res.faceBlendshapes.length > 0) {
+    const cats = res.faceBlendshapes[0].categories;
+    let sL = 0, sR = 0;
+    for (const c of cats) {
+      if (c.categoryName === "mouthSmileLeft") sL = c.score;
+      else if (c.categoryName === "mouthSmileRight") sR = c.score;
+    }
+    smileScore = (sL + sR) * 0.5;
+  }
+  const isSmile = (Math.abs(screenYaw) <= 21 && Math.abs(pitchDeg) <= 14 && smileScore >= 0.46);
+
+  const bioVec = computeBioSignature(lm);
+  let bioSim = 1.0, idOk = true;
+  if (anchorRec && anchorRec.bioVec) {
+    bioSim = cosineSim(bioVec, anchorRec.bioVec);
+    idOk = bioSim >= (Math.abs(screenYaw) <= 38 ? 0.965 : 0.935);
+  }
+
+  return {
+    bbox: { x1: minX, y1: minY, x2: maxX, y2: maxY },
+    faceMinPx: q.faceMinPx,
+    faceRatio: Math.round(faceRatio * 1000) / 1000,
+    sharpness: q.sharpness,
+    luma: q.luma,
+    lightAsym: q.lightAsym,
+    yaw: Math.round(screenYaw * 10) / 10,
+    pitch: Math.round(pitchDeg * 10) / 10,
+    roll: Math.round(rollDeg * 10) / 10,
+    vRatio: Math.round(vRatio * 10000) / 10000,
+    smileScore: Math.round(smileScore * 100) / 100,
+    smile: isSmile,
+    bioVec,
+    bioSim: Math.round(bioSim * 1000) / 1000,
+    idOk
+  };
+}
+
+function classifyZones(yaw, pitch, smile, smileScore = 0) {
+  const matched = [];
+  if (Math.abs(yaw) <= 13 && Math.abs(pitch) <= 12.5 && !smile && smileScore < 0.30) matched.push("frontal");
+  if (yaw >= -48 && yaw < -13.5) matched.push("left_34");
+  if (yaw > 13.5 && yaw <= 48) matched.push("right_34");
+  if (pitch > 10.5 && Math.abs(yaw) <= 21) matched.push("pitch_up");
+  if (pitch < -10.5 && Math.abs(yaw) <= 21) matched.push("pitch_down");
+  if (smile) matched.push("smile");
+  return matched;
+}
+
+function checkQualityGates(m, isLive) {
+  if (m.faceRatio < 0.21 || m.faceMinPx < (isLive ? 78 : 95)) {
+    return [false, "Khuôn mặt hơi nhỏ — Đưa điện thoại lại gần mặt thêm một chút."];
+  }
+  if (m.faceRatio > 0.69) {
+    return [false, "Máy quá sát mặt (dễ làm méo mũi) — Hãy lùi ra xa khoảng 50–65cm."];
+  }
+  if (Math.abs(m.yaw) < 45 && Math.abs(m.roll) > 24) {
+    return [false, `Đầu đang nghiêng lệch vai (${m.roll}°) — Hãy giữ trục đầu thẳng đứng.`];
+  }
+  if (m.luma < 38) {
+    return [false, "Vùng mặt hơi tối — Hãy xoay người hướng về phía ánh đèn hoặc cửa sổ."];
+  }
+  if (m.luma > 238) {
+    return [false, "Vùng mặt bị lóa sáng gắt — Tránh đèn rọi trực tiếp vào mặt."];
+  }
+  if (Math.abs(m.lightAsym) > 34) {
+    return [false, "Ánh sáng chênh lệch mạnh hai bên má — Hãy chọn góc sáng đều hơn."];
+  }
+  if (m.sharpness < (isLive ? 14 : 18)) {
+    return [false, `Ảnh đang rung hoặc mờ (Độ nét ${m.sharpness}) — Hãy giữ chắc tay.`];
+  }
+  if (!m.idOk) {
+    return [false, "Tỷ lệ cấu trúc mặt lệch nhiều so với ảnh Chính diện gốc — Hãy kiểm tra lại."];
+  }
+  return [true, "Chất lượng đạt chuẩn"];
+}
+
+function guideForZone(m, targetZone) {
+  const matched = classifyZones(m.yaw, m.pitch, m.smile, m.smileScore);
+  if (matched.includes(targetZone)) {
+    return [true, "✅ Đúng tư thế! Giữ yên trong giây lát để máy tự chụp..."];
+  }
+  if (targetZone === "frontal") {
+    if (m.smile || m.smileScore >= 0.30) return [false, "Ảnh gốc Chính diện cần thả lỏng miệng (không cười) 😐"];
+    if (m.yaw < -13) return [false, "Mặt đang hướng Trái — Xoay nhẹ về giữa màn hình ➡️"];
+    if (m.yaw > 13) return [false, "Mặt đang hướng Phải — Xoay nhẹ về giữa màn hình ⬅️"];
+    if (m.pitch > 12.5) return [false, "Cằm hơi cao — Hạ nhẹ cằm xuống tầm mắt ⬇️"];
+    return [false, "Cằm hơi thấp — Nâng nhẹ cằm lên tầm mắt ⬆️"];
+  }
+  if (targetZone === "left_34") {
+    if (m.yaw > -13.5) return [false, "Quay mặt từ từ sang TRÁI màn hình thêm chút nữa ⬅️"];
+    return [false, "Quay hơi sâu quá — Xoay nhẹ ngược lại về phía giữa ➡️"];
+  }
+  if (targetZone === "right_34") {
+    if (m.yaw < 13.5) return [false, "Quay mặt từ từ sang PHẢI màn hình thêm chút nữa ➡️"];
+    return [false, "Quay hơi sâu quá — Xoay nhẹ ngược lại về phía giữa ⬅️"];
+  }
+  if (targetZone === "pitch_up") {
+    if (Math.abs(m.yaw) > 21) return [false, "Xoay mặt hướng thẳng về giữa trước khi nâng nhẹ cằm ⬆️"];
+    return [false, "Nâng nhẹ cằm NGƯỚC LÊN trên một chút ⬆️ (mắt vẫn nhìn vào máy)"];
+  }
+  if (targetZone === "pitch_down") {
+    if (Math.abs(m.yaw) > 21) return [false, "Xoay mặt hướng thẳng về giữa trước khi hạ nhẹ cằm ⬇️"];
+    return [false, "Hạ nhẹ cằm CÚI XUỐNG dưới một chút ⬇️ (mắt vẫn nhìn vào máy)"];
+  }
+  if (targetZone === "smile") {
+    if (Math.abs(m.yaw) > 21 || Math.abs(m.pitch) > 14) return [false, "Hãy nhìn thẳng vào camera rồi CƯỜI TƯƠI 😊"];
+    return [false, `Hãy CƯỜI TƯƠI rõ hơn (Độ cười hiện tại ${Math.round(m.smileScore * 100)}% / cần ≥ 46%) 😊`];
+  }
+  return [false, "Điều chỉnh khuôn mặt khớp khung hướng dẫn"];
+}
+
+// ================= GHÉP CẶP 1-1: BẮT BUỘC 6 ẢNH ĐỘC LẬP CHO 6 TƯ THẾ =================
+function buildReport(records) {
+  const anchor = getAnchorRecord(records);
+  const candidates = Object.fromEntries(ZONES.map(z => [z.key, []]));
+  const zoneCounts = Object.fromEntries(ZONES.map(z => [z.key, 0]));
+  const photosOut = [];
+  let validCount = 0;
+
+  for (const r of records) {
+    let bioSim = 1.0, idOk = true;
+    if (anchor && r.id !== anchor.id && anchor.bioVec && r.bioVec) {
+      bioSim = cosineSim(r.bioVec, anchor.bioVec);
+      idOk = bioSim >= (Math.abs(r.yaw) <= 38 ? 0.965 : 0.935);
+    }
+    const effSmile = (r.manualSmile !== null && r.manualSmile !== undefined) ? r.manualSmile : r.smile;
+    const effScore = effSmile ? Math.max(0.6, r.smileScore || 0) : 0;
+    const matched = idOk ? classifyZones(r.yaw, r.pitch, effSmile, effScore) : [];
+
+    if (idOk) {
+      validCount++;
+      for (const k of matched) {
+        zoneCounts[k]++;
+        candidates[k].push(r.id);
+      }
+    }
+    photosOut.push({
+      ...r,
+      isAnchor: Boolean(anchor && r.id === anchor.id),
+      idOk,
+      effSmile,
+      zones: matched
+    });
+  }
+
+  const photoOwner = {};
+  function tryAssign(zKey, visited) {
+    for (const pid of candidates[zKey]) {
+      if (visited.has(pid)) continue;
+      visited.add(pid);
+      if (!photoOwner[pid] || tryAssign(photoOwner[pid], visited)) {
+        photoOwner[pid] = zKey;
+        return true;
+      }
+    }
+    return false;
+  }
+  for (const z of ZONES) tryAssign(z.key, new Set());
+
+  const zoneRep = {};
+  for (const [pid, zk] of Object.entries(photoOwner)) zoneRep[zk] = pid;
+
+  const byId = Object.fromEntries(records.map(r => [r.id, r]));
+  const zonesOut = ZONES.map(z => ({
+    ...z,
+    count: zoneCounts[z.key],
+    covered: Boolean(zoneRep[z.key]),
+    bestThumb: zoneRep[z.key] && byId[zoneRep[z.key]] ? byId[zoneRep[z.key]].thumbDataUrl : null
+  }));
+
+  const missingZones = zonesOut.filter(z => !z.covered);
+  const ready = (missingZones.length === 0 && validCount >= 6);
+  const isLocked = (localStorage.getItem("facestudio_step1_locked") === "1" && ready);
+
+  return {
+    totalStored: records.length,
+    validCount,
+    coveredZones: ZONES.length - missingZones.length,
+    totalZones: ZONES.length,
+    ready,
+    isLocked,
+    missingKeys: missingZones.map(z => z.key),
+    missingTitles: missingZones.map(z => z.title),
+    zones: zonesOut,
+    photos: photosOut
+  };
+}
+
+// ================= VẼ LƯỚI 3D & HÌNH MINH HỌA SVG =================
+const CONTOUR_INDICES = [
+  [10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109,10],
+  [33,160,158,133,153,144,33],
+  [263,387,385,362,380,373,263],
+  [70,63,105,66,107],
+  [300,293,334,296,336],
+  [168,6,197,195,5,4,1],
+  [61,185,40,39,37,0,267,269,270,409,291,375,321,405,314,17,84,181,91,146,61]
+];
+
+function drawLiveMesh(lm, isOk) {
+  const mc = document.getElementById("meshCanvas");
+  const ctx = mc.getContext("2d");
+  ctx.clearRect(0, 0, mc.width, mc.height);
+  if (!showMesh || !lm) return;
+
+  ctx.strokeStyle = isOk ? "rgba(52, 211, 153, 0.78)" : "rgba(96, 165, 250, 0.62)";
+  ctx.lineWidth = 1.6;
+  for (const loop of CONTOUR_INDICES) {
+    ctx.beginPath();
+    for (let i = 0; i < loop.length; i++) {
+      const p = lm[loop[i]];
+      const x = p.x * mc.width, y = p.y * mc.height;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+}
+
+function getPoseIllustrationSVG(key, size = 58) {
+  const head = `<ellipse cx="50" cy="52" rx="26" ry="33" fill="none" stroke="#60a5fa" stroke-width="3.2"/>`;
+  if (key === "frontal") return `<svg
