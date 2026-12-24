@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#FAF9F6" />
+  <title>FaceStudio AI — Welcome</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --txt: #111827;
+      --sub: #6B7280;
+      --line: #E5E7EB;
+      --coral: #F45D6D;
+      --coral-2: #F77280;
+      --coral-shadow: rgba(244, 93, 109, 0.28);
+      --card-w: min(72vw, 304px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: var(--bg);
+      color: var(--txt);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      height: 100vh;
+      height: 100dvh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding-top: max(12px, env(safe-area-inset-top));
+      padding-bottom: max(16px, env(safe-area-inset-bottom));
+      background: var(--bg);
+      overflow: hidden;
+      transition: filter 0.28s ease, transform 0.28s ease;
+    }
+
+    .app-shell.sheet-open {
+      filter: blur(5px) saturate(0.95);
+      transform: scale(0.985);
+    }
+
+    /* 1. TOP HEADER */
+    .topbar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 20px 10px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 1.24rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--txt);
+      cursor: pointer;
+    }
+
+    .brand-thin {
+      font-weight: 600;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .user-chip {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 10px 0 6px;
+      border-radius: 999px;
+      background: #ECFDF5;
+      border: 1px solid #A7F3D0;
+      color: #065F46;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .user-chip.show {
+      display: inline-flex;
+    }
+
+    .user-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #059669;
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.66rem;
+      font-weight: 800;
+    }
+
+    .lang-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--txt);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .lang-pill:active {
+      transform: scale(0.95);
+      background: #F3F4F6;
+    }
+
+    /* 2. STORY PROGRESS BAR */
+    .story-bar {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      padding: 2px 20px 8px;
+    }
+
+    .story-seg {
+      position: relative;
+      height: 4px;
+      border-radius: 99px;
+      background: #E5E4DF;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .story-seg::before {
+      content: "";
+      position: absolute;
+      inset: -8px 0;
+    }
+
+    .story-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: var(--coral);
+    }
+
+    /* 3. PEEK CAROUSEL STAGE */
+    .carousel-stage {
+      position: relative;
+      flex: 1 1 0;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 24px;
+      touch-action: pan-y;
+    }
+
+    .carousel-track {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slide-card {
+      position: absolute;
+      height: min(100%, calc(var(--card-w) * 1.3333));
+      aspect-ratio: 3 / 4;
+      max-width: var(--card-w);
+      border-radius: 24px;
+      background: #EAE8E3;
+      box-shadow: 0 16px 36px rgba(17, 24, 39, 0.11);
+      will-change: transform, opacity;
+      cursor: grab;
+    }
+
+    .slide-card.animating {
+      transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.44s ease;
+    }
+
+    .slide-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 24px;
+      overflow: hidden;
+      background: linear-gradient(145deg, #ECEAE4, #DFDDD6);
+    }
+
+    .slide-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 18%;
+      display: block;
+      pointer-events: none;
+    }
+
+    .style-tag {
+      position: absolute;
+      top: 13px;
+      left: 13px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      color: #1F2937;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .pause-badge {
+      position: absolute;
+      top: 13px;
+      right: 13px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(17, 24, 39, 0.62);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #FFFFFF;
+      font-size: 0.66rem;
+      font-weight: 700;
+      opacity: 0;
+      transition: opacity 0.16s ease;
+      pointer-events: none;
+    }
+
+    .carousel-stage.paused .slide-card[data-active="1"] .pause-badge {
+      opacity: 1;
+    }
+
+    /* SELFIE ANCHOR BADGE */
+    .selfie-anchor {
+      position: absolute;
+      left: 50%;
+      bottom: -25px;
+      transform: translateX(-50%);
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      padding: 3.5px;
+      box-shadow: 0 6px 18px rgba(17, 24, 39, 0.16);
+      z-index: 4;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .slide-card:not([data-active="1"]) .selfie-anchor {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.75);
+    }
+
+    .selfie-anchor img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center 20%;
+      filter: saturate(0.88) contrast(0.95) brightness(1.02);
+      display: block;
+      pointer-events: none;
+    }
+
+    /* 4. STATIC BOTTOM DOCK */
+    .bottom-dock {
+      flex: 0 0 auto;
+      padding: 10px 24px 2px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hero-headline {
+      font-size: 1.52rem;
+      line-height: 1.24;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--txt);
+      min-height: 3.78rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      margin-bottom: 14px;
+      white-space: pre-line;
+    }
+
+    .cta-primary {
+      width: 100%;
+      height: 54px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--coral), var(--coral-2));
+      color: #FFFFFF;
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      box-shadow: 0 8px 20px var(--coral-shadow);
+      transition: transform 0.1s ease, filter 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 20px;
+    }
+
+    .cta-primary:active {
+      transform: scale(0.975);
+      filter: brightness(0.95);
+    }
+
+    .cta-login-link {
+      margin-top: 10px;
+      padding: 6px 16px;
+      border: none;
+      background: transparent;
+      color: #374151;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+
+    .cta-login-link:active {
+      color: var(--txt);
+      background: rgba(17, 24, 39, 0.05);
+    }
+
+    /* 5. BOTTOM SHEETS (LOGIN, LANGUAGE, ACCOUNT, QA LAB) */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.34);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.26s ease;
+      z-index: 40;
+    }
+
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .bottom-sheet {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      width: 100%;
+      max-width: 460px;
+      max-height: 82dvh;
+      background: var(--surface);
+      border-radius: 28px 28px 0 0;
+      padding: 10px 22px calc(22px + env(safe-area-inset-bottom));
+      box-shadow: 0 -12px 40px rgba(17, 24, 39, 0.16);
+      transform: translate(-50%, 104%);
+      transition: transform 0.34s cubic-bezier(0.32, 0.72, 0, 1);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .bottom-sheet.open {
+      transform: translate(-50%, 0);
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4.5px;
+      border-radius: 99px;
+      background: #D1D5DB;
+      margin: 2px auto 16px;
+      flex-shrink: 0;
+    }
+
+    .sheet-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      text-align: center;
+      color: var(--txt);
+      margin-bottom: 6px;
+    }
+
+    .sheet-sub {
+      font-size: 0.82rem;
+      line-height: 1.42;
+      color: var(--sub);
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .oauth-btn {
+      width: 100%;
+      height: 52px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+      margin-bottom: 11px;
+    }
+
+    .oauth-btn:active {
+      transform: scale(0.98);
+    }
+
+    .oauth-btn.apple {
+      background: #000000;
+      color: #FFFFFF;
+      border: 1px solid #000000;
+    }
+
+    .oauth-btn.google {
+      background: #FFFFFF;
+      color: #1F2937;
+      border: 1.5px solid #E5E7EB;
+    }
+
+    .oauth-btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .sheet-guest-btn {
+      margin-top: 4px;
+      padding: 10px;
+      border: none;
+      background: transparent;
+      color: #4B5563;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .legal-note {
+      margin-top: 12px;
+      font-size: 0.7rem;
+      line-height: 1.4;
+      color: #9CA3AF;
+      text-align: center;
+    }
+
+    /* LANGUAGE LIST */
+    .lang-list {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      margin-top: 6px;
+      border-top: 1px solid #F3F4F6;
+    }
+
+    .lang-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 10px;
+      border: none;
+      border-bottom: 1px solid #F3F4F6;
+      background: transparent;
+      color: var(--txt);
+      font-size: 0.96rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      border-radius: 10px;
+    }
+
+    .lang-row.selected {
+      font-weight: 700;
+      background: #FDF2F3;
+      color: #BE123C;
+    }
+
+    .lang-check {
+      font-size: 1rem;
+      font-weight: 800;
+      opacity: 0;
+    }
+
+    .lang-row.selected .lang-check {
+      opacity: 1;
+    }
+
+    /* TOAST NOTIFICATION */
+    .toast {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translate(-50%, -130%);
+      background: rgba(17, 24, 39, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+      z-index: 80;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      transform: translate(-50%, 0);
+    }
+
+    /* QA LAB STYLES */
+    .qa-speed-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 8px 0 14px;
+    }
+
+    .qa-chip {
+      padding: 9px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #F9FAFB;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--txt);
+      cursor: pointer;
+    }
+
+    .qa-chip.active {
+      border-color: var(--coral);
+      background: #FFF1F2;
+      color: #BE123C;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toast" id="toastBox"></div>
+
+  <main class="app-shell" id="appShell">
+    <!-- 1. TOP HEADER (CHỈ 1 NÚT CHỌN NGÔN NGỮ GỌN GÀNG) -->
+    <header class="topbar">
+      <div class="brand" id="brandLogo" title="Chạm 3 lần để mở công cụ QA">
+        <span>Face<span class="brand-thin">Studio</span></span>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 2L14.2 8.8L21 11L14.2 13.2L12 20L9.8 13.2L3 11L9.8 8.8L12 2Z" fill="#F59E0B"/>
+          <path d="M19 16L19.9 18.6L22.5 19.5L19.9 20.4L19 23L18.1 20.4L15.5 19.5L18.1 18.6L19 16Z" fill="#FBBF24"/>
+        </svg>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" class="user-chip" id="userChip">
+          <span class="user-dot" id="userDot">A</span>
+          <span id="userChipLabel">Pro</span>
+        </button>
+
+        <button type="button" class="lang-pill" id="langTrigger" aria-label="Language">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+          <span id="langCodeTxt">VI</span>
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M2.5 4.5L6 8L9.5 4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. THANH 5 VẠCH STORY -->
+    <div class="story-bar" id="storyBar"></div>
+
+    <!-- 3. PEEK CAROUSEL 5 SLIDE -->
+    <section class="carousel-stage" id="carouselStage">
+      <div class="carousel-track" id="carouselTrack"></div>
+    </section>
+
+    <!-- 4. STATIC BOTTOM DOCK (KHÓA CỐ ĐỊNH VÙNG NGÓN CÁI) -->
+    <footer class="bottom-dock">
+      <h1 class="hero-headline" id="headlineTxt">Một khuôn mặt,&#10;vạn phong cách</h1>
+      <button type="button" class="cta-primary" id="primaryCtaBtn">Bắt đầu miễn phí</button>
+      <button type="button" class="cta-login-link" id="loginLinkBtn">Đăng nhập</button>
+    </footer>
+  </main>
+
+  <!-- BACKDROP CHUNG -->
+  <div class="sheet-backdrop" id="sheetBackdrop"></div>
+
+  <!-- SHEET 1: ĐĂNG NHẬP APPLE / GOOGLE / KHÁCH -->
+  <section class="bottom-sheet" id="loginSheet" aria-hidden="true">
+    <div class="sheet-handle"></div>
+    <h2 class="sheet-title" id="loginTitleTxt">Lưu hồ sơ của bạn</h2>
+    <p class="sheet-sub" id="loginSubTxt">Đồng bộ hồ sơ khuôn mặt 3D và ảnh tạo trên mọi thiết bị.</p>
+
+    <button type="button" class="oauth-btn apple" id="appleLoginBtn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/>
+      </svg>
+      <span id="appleBtnTxt">Tiếp tục với Apple</span>
+    </button>
+
+    <button type="button" class="oauth-btn google" id="googleLoginBtn">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.6 3.8-5.5 3.8-3.3 0-6-2.7-6-6.1s2.7-6.1 6-6.1c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.1 14.6 2.2 12 2.2 6.6 2.2 2.2 6.6 2.2 12s4.4 9.8 9.8 9.8c5.6 0 9.4-4 9.4-9.6 0-.6-.1-1.1-.2-1.6H12z"/>
+        <path fill="#34A853" d="M3.3 7.4l3.2 2.4c.9-2.1 3-3.7 5.5-3.7 1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.1 14.6 2.2 12 2.2 8.2 2.2 4.9 4.3 3.3 7.4z"/>
+        <path fill="#FBBC05" d="M12 21.8c2.5 0 4.7-.8 6.3-2.3l-2.9-2.4c-.8.6-1.9 1-3.4 1-2.6 0-4.8-1.7-5.6-4.1l-3.2 2.5c1.6 3.1 4.9 5.3 8.8 5.3z"/>
+        <path fill="#4285F4" d="M21.4 12.2c0-.6-.1-1.1-.2-1.6H12v3.9h5.5c-.3 1.3-1.1 2.4-2.1 3.1l2.9 2.4c1.7-1.6 3.1-4.1 3.1-7.8z"/>
+      </svg>
+      <span id="googleBtnTxt">Tiếp tục với Google</span>
+    </button>
+
+    <button type="button" class="sheet-guest-btn" id="guestExploreBtn">Khám phá trước</button>
+    <p class="legal-note" id="legalNoteTxt">Bằng việc tiếp tục, bạn đồng ý với Điều khoản & Chính sách bảo mật.</p>
+  </section>
+
+  <!-- SHEET 2: CHỌN 7 NGÔN NGỮ -->
+  <section class="bottom-sheet" id="langSheet" aria-hidden="true">
+    <div class="sheet-handle"></div>
+    <h2 class="sheet-title" id="langSheetTitle">Chọn ngôn ngữ</h2>
+    <div class="lang-list" id="langList"></div>
+  </section>
+
+  <!-- SHEET 3: TRẠNG THÁI TÀI KHOẢN (SAU KHI TEST ĐĂNG NHẬP) -->
+  <section class="bottom-sheet" id="accountSheet" aria-hidden="true">
+    <div class="sheet-handle"></div>
+    <h2 class="sheet-title" id="accTitleTxt">Tài khoản đang kết nối</h2>
+    <p class="sheet-sub" id="accDetailTxt"></p>
+    <button type="button" class="cta-primary" id="goScanPrototypeBtn" style="margin-bottom:10px;">Mở Trạm Quét 3D hiện tại →</button>
+    <button type="button" class="oauth-btn google" id="logoutBtn" style="color:#DC2626;border-color:#FECACA;">Đăng xuất để test lại</button>
+  </section>
+
+  <!-- SHEET 4: CÔNG CỤ QA ẨN (CHẠM 3 LẦN VÀO LOGO FACESTUDIO) -->
+  <section class="bottom-sheet" id="qaSheet" aria-hidden="true">
+    <div class="sheet-handle"></div>
+    <h2 class="sheet-title">🛠️ Công cụ Test QA</h2>
+    <p class="sheet-sub">So sánh nhịp trượt quảng cáo hoặc nạp thử ảnh mẫu từ máy bạn vào slide đang hiển thị.</p>
+
+    <div style="font-size:0.78rem;font-weight:700;color:#374151;">Tốc độ chuyển Slide:</div>
+    <div class="qa-speed-row" id="qaSpeedRow">
+      <button type="button" class="qa-chip" data-ms="2000">2.0s (Nhanh)</button>
+      <button type="button" class="qa-chip active" data-ms="3200">3.2s (Chuẩn)</button>
+      <button type="button" class="qa-chip" data-ms="4500">4.5s (Chậm)</button>
+    </div>
+
+    <input type="file" id="qaSlideUpload" accept="image/*" hidden />
+    <button type="button" class="oauth-btn google" id="qaReplaceImgBtn">🖼️ Thay ảnh cho Slide hiện tại</button>
+    <button type="button" class="sheet-guest-btn" id="qaResetAllBtn" style="color:#DC2626;">Khôi phục mặc định ban đầu</button>
+  </section>
+
+<script>
+(function() {
+  // ================= 1. DỮ LIỆU 5 SLIDE QUẢNG CÁO =================
+  const DEFAULT_SLIDES = [
+    {
+      id: "k_studio",
+      tag: "K-Studio",
+      hero: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=85",
+      selfie: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&crop=faces&w=220&h=220&q=80",
+      fallbackBg: "linear-gradient(150deg,#F5E6E8,#E8D5D8)"
+    },
+    {
+      id: "executive",
+      tag: "Executive",
+      hero: "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=800&q=85",
+      selfie: "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&crop=faces&w=220&h=220&q=80",
+      fallbackBg: "linear-gradient(150deg,#DCE4EE,#C3D0E0)"
+    },
+    {
+      id: "alpine",
+      tag: "Alpine",
+      hero: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=800&q=85",
+      selfie: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&crop=faces&w=220&h=220&q=80",
+      fallbackBg: "linear-gradient(150deg,#E3EFF8,#CBE0F2)"
+    },
+    {
+      id: "parisian",
+      tag: "Parisian",
+      hero: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=800&q=85",
+      selfie: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&crop=faces&w=220&h=220&q=80",
+      fallbackBg: "linear-gradient(150deg,#EFE6DC,#DFCBB7)"
+    },
+    {
+      id: "editorial",
+      tag: "Editorial",
+      hero: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=800&q=85",
+      selfie: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&crop=faces&w=220&h=220&q=80",
+      fallbackBg: "linear-gradient(150deg,#E6E0D6,#CFC5B4)"
+    }
+  ];
+
+  // ================= 2. BỘ TỪ ĐIỂN BẢN ĐỊA HÓA 7 NGÔN NGỮ =================
+  const I18N = {
+    vi: {
+      code: "VI",
+      nativeName: "Tiếng Việt",
+      headline: "Một khuôn mặt,\nvạn phong cách",
+      cta: "Bắt đầu miễn phí",
+      login: "Đăng nhập",
+      langTitle: "Chọn ngôn ngữ",
+      loginTitle: "Lưu hồ sơ của bạn",
+      loginSub: "Đồng bộ hồ sơ khuôn mặt 3D và ảnh tạo trên mọi thiết bị.",
+      apple: "Tiếp tục với Apple",
+      google: "Tiếp tục với Google",
+      guest: "Khám phá trước",
+      legal: "Bằng việc tiếp tục, bạn đồng ý với Điều khoản & Chính sách bảo mật.",
+      paused: "⏸ Đang giữ",
+      toastLogin: "✓ Đã đăng nhập qua {p}",
+      toastGuest: "✨ Đang vào chế độ Khám phá miễn phí",
+      toastLogout: "Đã đăng xuất tài khoản thử nghiệm",
+      accTitle: "Đã kết nối tài khoản",
+      accGoScan: "Mở Trạm Quét 3D hiện tại →",
+      accLogout: "Đăng xuất"
+    },
+    en: {
+      code: "EN",
+      nativeName: "English",
+      headline: "Your true face,\nendless styles",
+      cta: "Start for free",
+      login: "Log in",
+      langTitle: "Language",
+      loginTitle: "Save your profile",
+      loginSub: "Sync your 3D face profile and portraits across all devices.",
+      apple: "Continue with Apple",
+      google: "Continue with Google",
+      guest: "Explore first",
+      legal: "By continuing, you agree to our Terms & Privacy Policy.",
+      paused: "⏸ Paused",
+      toastLogin: "✓ Signed in with {p}",
+      toastGuest: "✨ Entering free exploration mode",
+      toastLogout: "Signed out of test session",
+      accTitle: "Account Connected",
+      accGoScan: "Open current 3D Scan Prototype →",
+      accLogout: "Log out"
+    },
+    fr: {
+      code: "FR",
+      nativeName: "Français",
+      headline: "Votre vrai visage,\nmille styles",
+      cta: "Essayer gratuitement",
+      login: "Connexion",
+      langTitle: "Langue",
+      loginTitle: "Sauvegardez votre profil",
+      loginSub: "Synchronisez votre profil 3D et vos portraits sur vos appareils.",
+      apple: "Continuer avec Apple",
+      google: "Continuer avec Google",
+      guest: "Explorer d’abord",
+      legal: "En continuant, vous acceptez nos Conditions et notre Politique de confidentialité.",
+      paused: "⏸ En pause",
+      toastLogin: "✓ Connecté avec {p}",
+      toastGuest: "✨ Mode découverte activé",
+      toastLogout: "Déconnecté de la session test",
+      accTitle: "Compte connecté",
+      accGoScan: "Ouvrir le scan 3D actuel →",
+      accLogout: "Se déconnecter"
+    },
+    zh: {
+      code: "ZH",
+      nativeName: "中文",
+      headline: "真实面容，\n百变风格",
+      cta: "免费开始",
+      login: "登录",
+      langTitle: "选择语言",
+      loginTitle: "保存您的专属档案",
+      loginSub: "跨设备同步您的 3D 面部档案与写真作品。",
+      apple: "通过 Apple 继续",
+      google: "通过 Google 继续",
+      guest: "先逛逛看",
+      legal: "继续即表示您同意《服务条款》与《隐私政策》。",
+      paused: "⏸ 已暂停",
+      toastLogin: "✓ 已通过 {p} 登录",
+      toastGuest: "✨ 已进入免费体验模式",
+      toastLogout: "已退出测试账号",
+      accTitle: "账号已连接",
+      accGoScan: "打开当前 3D 扫描页 →",
+      accLogout: "退出登录"
+    },
+    ru: {
+      code: "RU",
+      nativeName: "Русский",
+      headline: "Ваше лицо —\nсотни образов",
+      cta: "Начать бесплатно",
+      login: "Войти",
+      langTitle: "Язык",
+      loginTitle: "Сохраните свой профиль",
+      loginSub: "Синхронизируйте 3D-профиль лица и портреты на всех устройствах.",
+      apple: "Продолжить с Apple",
+      google: "Продолжить с Google",
+      guest: "Сначала посмотреть",
+      legal: "Продолжая, вы принимаете Условия и Политику конфиденциальности.",
+      paused: "⏸ Пауза",
+      toastLogin: "✓ Выполнен вход через {p}",
+      toastGuest: "✨ Режим бесплатного просмотра",
+      toastLogout: "Вы вышли из тестового аккаунта",
+      accTitle: "Аккаунт подключён",
+      accGoScan: "Открыть 3D-сканер →",
+      accLogout: "Выйти"
+    },
+    de: {
+      code: "DE",
+      nativeName: "Deutsch",
+      headline: "Dein Gesicht,\nunzählige Looks",
+      cta: "Kostenlos starten",
+      login: "Anmelden",
+      langTitle: "Sprache",
+      loginTitle: "Profil speichern",
+      loginSub: "Synchronisiere dein 3D-Gesichtsprofil und Porträts auf allen Geräten.",
+      apple: "Mit Apple fortfahren",
+      google: "Mit Google fortfahren",
+      guest: "Zuerst entdecken",
+      legal: "Mit dem Fortfahren stimmst du unseren AGB und dem Datenschutz zu.",
+      paused: "⏸ Pausiert",
+      toastLogin: "✓ Angemeldet mit {p}",
+      toastGuest: "✨ Kostenloser Entdeckungsmodus",
+      toastLogout: "Test-Sitzung abgemeldet",
+      accTitle: "Konto verbunden",
+      accGoScan: "Aktuellen 3D-Scanner öffnen →",
+      accLogout: "Abmelden"
+    },
+    es: {
+      code: "ES",
+      nativeName: "Español",
+      headline: "Tu propio rostro,\nmil estilos",
+      cta: "Empezar gratis",
+      login: "Iniciar sesión",
+      langTitle: "Idioma",
+      loginTitle: "Guarda tu perfil",
+      loginSub: "Sincroniza tu perfil facial 3D y retratos en todos tus dispositivos.",
+      apple: "Continuar con Apple",
+      google: "Continuar con Google",
+      guest: "Explorar primero",
+      legal: "Al continuar, aceptas los Términos y la Política de privacidad.",
+      paused: "⏸ En pausa",
+      toastLogin: "✓ Sesión iniciada con {p}",
+      toastGuest: "✨ Modo de exploración gratuito",
+      toastLogout: "Sesión de prueba cerrada",
+      accTitle: "Cuenta conectada",
+      accGoScan: "Abrir escáner 3D actual →",
+      accLogout: "Cerrar sesión"
+    }
+  };
+
+  const LANG_ORDER = ["vi", "en", "fr", "zh", "ru", "de", "es"];
+
+  let slides = DEFAULT_SLIDES.map(s => Object.assign({}, s));
+  let currentLang = detectInitialLang();
+  let activeIndex = 0;
+  let slideDurationMs = 3200;
+  let elapsedMs = 0;
+  let lastTickTs = performance.now();
+  let holdPaused = false;
+  let activeSheetId = null;
+  let authUser = loadSavedUser();
+
+  // Trạng thái cử chỉ vuốt
+  let isPointerDown = false;
+  let startX = 0;
+  let startY = 0;
+  let dragX = 0;
+  let pointerDownTs = 0;
+
+  function detectInitialLang() {
+    try {
+      const saved = localStorage.getItem("fs_welcome_lang");
+      if (saved && I18N[saved]) return saved;
+    } catch (_) {}
+    const nav = ((navigator.language || "vi").slice(0, 2)).toLowerCase();
+    return I18N[nav] ? nav : "vi";
+  }
+
+  function loadSavedUser() {
+    try {
+      const raw = localStorage.getItem("fs_welcome_user");
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) { return null; }
+  }
+
+  function saveUser(u) {
+    authUser = u;
+    try {
+      if (u) localStorage.setItem("fs_welcome_user", JSON.stringify(u));
+      else localStorage.removeItem("fs_welcome_user");
+    } catch (_) {}
+    renderAuthHeader();
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toastBox");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove("show"), 2500);
+  }
+
+  // ================= 3. DỰNG STORY BAR & PEEK CAROUSEL VÒNG TRÒN =================
+  const storyBarEl = document.getElementById("storyBar");
+  const trackEl = document.getElementById("carouselTrack");
+  const stageEl = document.getElementById("carouselStage");
+  let segFills = [];
+  let cardEls = [];
+
+  function buildCarouselDOM() {
+    storyBarEl.innerHTML = slides.map((_, idx) =>
+      '<div class="story-seg" data-idx="' + idx + '"><div class="story-fill" id="sFill_' + idx + '"></div></div>'
+    ).join("");
+    segFills = slides.map((_, idx) => document.getElementById("sFill_" + idx));
+
+    storyBarEl.querySelectorAll(".story-seg").forEach(seg => {
+      seg.addEventListener("click", () => {
+        goToSlide(Number(seg.getAttribute("data-idx")), true);
+      });
+    });
+
+    trackEl.innerHTML = slides.map((s, idx) =>
+      '<article class="slide-card animating" data-idx="' + idx + '">' +
+        '<div class="slide-inner" style="background:' + s.fallbackBg + ';">' +
+          '<img class="slide-photo" src="' + s.hero + '" alt="' + s.tag + '" loading="eager" />' +
+          '<span class="style-tag">' + s.tag + '</span>' +
+          '<span class="pause-badge">' + I18N[currentLang].paused + '</span>' +
+        '</div>' +
+        '<div class="selfie-anchor">' +
+          '<img src="' + s.selfie + '" alt="Original selfie" loading="eager" />' +
+        '</div>' +
+      '</article>'
+    ).join("");
+
+    cardEls = Array.from(trackEl.querySelectorAll(".slide-card"));
+    layoutCards(0, false);
+  }
+
+  function circularOffset(idx, centerIdx, total) {
+    let diff = (idx - centerIdx) % total;
+    if (diff < 0) diff += total;
+    if (diff > Math.floor(total / 2)) diff -= total;
+    return diff; // [-2, -1, 0, +1, +2]
+  }
+
+  function layoutCards(extraDragPx, animate) {
+    const sampleCard = cardEls[0];
+    const cardW = sampleCard ? sampleCard.offsetWidth || 280 : 280;
+    const gap = 14;
+    const stepPx = cardW + gap;
+
+    cardEls.forEach((el, idx) => {
+      const rel = circularOffset(idx, activeIndex, slides.length);
+      const isEdgeWrap = Math.abs(rel) >= 2;
+      el.classList.toggle("animating", Boolean(animate && !isEdgeWrap));
+      el.setAttribute("data-active", rel === 0 ? "1" : "0");
+
+      const x = rel * stepPx + (extraDragPx || 0);
+      const distRatio = Math.min(1, Math.abs(x) / stepPx);
+      const scale = 1 - distRatio * 0.085;
+      const opacity = isEdgeWrap ? 0 : (1 - distRatio * 0.28);
+
+      el.style.zIndex = String(10 - Math.abs(rel));
+      el.style.opacity = opacity.toFixed(3);
+      el.style.transform = "translate3d(" + x.toFixed(1) + "px, 0, 0) scale(" + scale.toFixed(3) + ")";
+    });
+  }
+
+  function updateStoryFills() {
+    const pct = Math.min(100, Math.max(0, (elapsedMs / slideDurationMs) * 100));
+    for (let i = 0; i < segFills.length; i++) {
+      if (i < activeIndex) segFills[i].style.width = "100%";
+      else if (i > activeIndex) segFills[i].style.width = "0%";
+      else segFills[i].style.width = pct.toFixed(1) + "%";
+    }
+  }
+
+  function goToSlide(nextIdx, animate) {
+    const total = slides.length;
+    activeIndex = ((nextIdx % total) + total) % total;
+    elapsedMs = 0;
+    updateStoryFills();
+    layoutCards(0, animate !== false);
+  }
+
+  // Vòng lặp thời gian thực cho thanh Story
+  function tickLoop(now) {
+    const dt = Math.min(100, Math.max(0, now - lastTickTs));
+    lastTickTs = now;
+
+    if (!holdPaused && !isPointerDown && !activeSheetId && !document.hidden) {
+      elapsedMs += dt;
+      if (elapsedMs >= slideDurationMs) {
+        goToSlide(activeIndex + 1, true);
+      } else {
+        updateStoryFills();
+      }
+    }
+    requestAnimationFrame(tickLoop);
+  }
+
+  // ================= 4. CỬ CHỈ VUỐT NGANG & NHẤN GIỮ TẠM DỪNG =================
+  stageEl.addEventListener("pointerdown", (e) => {
+    if (activeSheetId) return;
+    isPointerDown = true;
+    holdPaused = true;
+    stageEl.classList.add("paused");
+    startX = e.clientX;
+    startY = e.clientY;
+    dragX = 0;
+    pointerDownTs = performance.now();
+    try { stageEl.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+
+  stageEl.addEventListener("pointermove", (e) => {
+    if (!isPointerDown) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
+      stageEl.classList.remove("paused");
+    }
+    dragX = dx * 0.92;
+    layoutCards(dragX, false);
+  });
+
+  function finishPointer(e) {
+    if (!isPointerDown) return;
+    isPointerDown = false;
+    holdPaused = false;
+    stageEl.classList.remove("paused");
+
+    const dt = performance.now() - pointerDownTs;
+    const absX = Math.abs(dragX);
+
+    if (absX > 42 || (absX > 18 && dt < 240)) {
+      goToSlide(dragX < 0 ? activeIndex + 1 : activeIndex - 1, true);
+    } else if (absX < 8 && dt < 230 && e) {
+      // Chạm nhẹ vào mép trái / mép phải để lật slide kiểu Story
+      const rect = stageEl.getBoundingClientRect();
+      const relTap = (e.clientX - rect.left) / Math.max(1, rect.width);
+      if (relTap < 0.22) goToSlide(activeIndex - 1, true);
+      else if (relTap > 0.78) goToSlide(activeIndex + 1, true);
+      else layoutCards(0, true);
+    } else {
+      layoutCards(0, true);
+    }
+    dragX = 0;
+  }
+
+  stageEl.addEventListener("pointerup", finishPointer);
+  stageEl.addEventListener("pointercancel", finishPointer);
+  window.addEventListener("resize", () => layoutCards(0, false));
+
+  // ================= 5. ÁP DỤNG ĐA NGÔN NGỮ & KIỂM SOÁT FONT =================
+  function renderLangList() {
+    const listEl = document.getElementById("langList");
+    listEl.innerHTML = LANG_ORDER.map(key => {
+      const item = I18N[key];
+      const sel = key === currentLang;
+      return (
+        '<button type="button" class="lang-row ' + (sel ? 'selected' : '') + '" data-lang="' + key + '">' +
+          '<span>' + item.nativeName + '</span>' +
+          '<span class="lang-check">✓</span>' +
+        '</button>'
+      );
+    }).join("");
+
+    listEl.querySelectorAll(".lang-row").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const picked = btn.getAttribute("data-lang");
+        applyLanguage(picked);
+        closeSheets();
+      });
+    });
+  }
+
+  function applyLanguage(langKey) {
+    if (!I18N[langKey]) return;
+    currentLang = langKey;
+    const t = I18N[langKey];
+
+    // Gán thuộc tính lang chuẩn cho thẻ <html> để Safari chọn đúng bộ chữ CJK / Việt / Kirin
+    document.documentElement.setAttribute("lang", langKey === "zh" ? "zh-CN" : langKey);
+    try { localStorage.setItem("fs_welcome_lang", langKey); } catch (_) {}
+
+    document.getElementById("langCodeTxt").textContent = t.code;
+    document.getElementById("headlineTxt").textContent = t.headline;
+    document.getElementById("primaryCtaBtn").textContent = t.cta;
+    document.getElementById("loginLinkBtn").textContent = authUser ? (authUser.provider + " • ✓") : t.login;
+
+    document.getElementById("langSheetTitle").textContent = t.langTitle;
+    document.getElementById("loginTitleTxt").textContent = t.loginTitle;
+    document.getElementById("loginSubTxt").textContent = t.loginSub;
+    document.getElementById("appleBtnTxt").textContent = t.apple;
+    document.getElementById("googleBtnTxt").textContent = t.google;
+    document.getElementById("guestExploreBtn").textContent = t.guest;
+    document.getElementById("legalNoteTxt").textContent = t.legal;
+
+    document.getElementById("accTitleTxt").textContent = t.accTitle;
+    document.getElementById("goScanPrototypeBtn").textContent = t.accGoScan;
+    document.getElementById("logoutBtn").textContent = t.accLogout;
+
+    trackEl.querySelectorAll(".pause-badge").forEach(b => { b.textContent = t.paused; });
+    renderLangList();
+  }
+
+  // ================= 6. ĐIỀU KHIỂN BOTTOM SHEETS & MÔ PHỎNG LOGIN =================
+  const backdropEl = document.getElementById("sheetBackdrop");
+  const appShellEl = document.getElementById("appShell");
+
+  function openSheet(sheetId) {
+    closeSheets();
+    const el = document.getElementById(sheetId);
+    if (!el) return;
+    activeSheetId = sheetId;
+    backdropEl.classList.add("open");
+    appShellEl.classList.add("sheet-open");
+    el.classList.add("open");
+    el.setAttribute("aria-hidden", "false");
+  }
+
+  function closeSheets() {
+    activeSheetId = null;
+    backdropEl.classList.remove("open");
+    appShellEl.classList.remove("sheet-open");
+    document.querySelectorAll(".bottom-sheet.open").forEach(el => {
+      el.classList.remove("open");
+      el.setAttribute("aria-hidden", "true");
+    });
+  }
+
+  backdropEl.addEventListener("click", closeSheets);
+
+  function renderAuthHeader() {
+    const chip = document.getElementById("userChip");
+    const dot = document.getElementById("userDot");
+    const lbl = document.getElementById("userChipLabel");
+    const loginLink = document.getElementById("loginLinkBtn");
+    const t = I18N[currentLang];
+
+    if (authUser) {
+      chip.classList.add("show");
+      dot.textContent = authUser.provider === "Apple" ? "" : (authUser.provider === "Google" ? "G" : "★");
+      lbl.textContent = authUser.provider + " • 2 Free";
+      loginLink.textContent = authUser.provider + " • ✓";
+    } else {
+      chip.classList.remove("show");
+      loginLink.textContent = t.login;
+    }
+  }
+
+  function simulateOAuth(provider, btnEl) {
+    const appleBtn = document.getElementById("appleLoginBtn");
+    const googleBtn = document.getElementById("googleLoginBtn");
+    const origHtml = btnEl.innerHTML;
+
+    appleBtn.disabled = true;
+    googleBtn.disabled = true;
+    btnEl.textContent = "⏳ " + provider + "...";
+
+    setTimeout(() => {
+      appleBtn.disabled = false;
+      googleBtn.disabled = false;
+      btnEl.innerHTML = origHtml;
+      applyLanguage(currentLang);
+
+      saveUser({
+        provider: provider,
+        email: provider === "Apple" ? "privaterelay@icloud.com" : "user@gmail.com",
+        credits: 2,
+        signedAt: new Date().toLocaleTimeString()
+      });
+
+      closeSheets();
+      showToast(I18N[currentLang].toastLogin.replace("{p}", provider));
+    }, 650);
+  }
+
+  document.getElementById("langTrigger").addEventListener("click", () => openSheet("langSheet"));
+  document.getElementById("loginLinkBtn").addEventListener("click", () => {
+    if (authUser) openAccountSheet();
+    else openSheet("loginSheet");
+  });
+  document.getElementById("primaryCtaBtn").addEventListener("click", () => {
+    if (authUser) openAccountSheet();
+    else openSheet("loginSheet");
+  });
+
+  document.getElementById("appleLoginBtn").addEventListener("click", function() {
+    simulateOAuth("Apple", this);
+  });
+  document.getElementById("googleLoginBtn").addEventListener("click", function() {
+    simulateOAuth("Google", this);
+  });
+  document.getElementById("guestExploreBtn").addEventListener("click", () => {
+    saveUser({ provider: "Guest", email: "Chế độ khách", credits: 2, signedAt: new Date().toLocaleTimeString() });
+    closeSheets();
+    showToast(I18N[currentLang].toastGuest);
+  });
+
+  function openAccountSheet() {
+    if (!authUser) return;
+    document.getElementById("accDetailTxt").textContent =
+      authUser.provider + " (" + authUser.email + ") • 2 Free Credits • " + authUser.signedAt;
+    openSheet("accountSheet");
+  }
+
+  document.getElementById("userChip").addEventListener("click", openAccountSheet);
+  document.getElementById("logoutBtn").addEventListener("click", () => {
+    saveUser(null);
+    closeSheets();
+    showToast(I18N[currentLang].toastLogout);
+  });
+  document.getElementById("goScanPrototypeBtn").addEventListener("click", () => {
+    window.location.href = "./";
+  });
+
+  // ================= 7. BẢNG QA ẨN (CHẠM 3 LẦN VÀO LOGO) =================
+  let logoTapCount = 0;
+  let logoTapTimer = null;
+  document.getElementById("brandLogo").addEventListener("click", () => {
+    logoTapCount++;
+    clearTimeout(logoTapTimer);
+    if (logoTapCount >= 3) {
+      logoTapCount = 0;
+      openSheet("qaSheet");
+    } else {
+      logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 550);
+    }
+  });
+
+  document.querySelectorAll("#qaSpeedRow .qa-chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      slideDurationMs = Number(chip.getAttribute("data-ms")) || 3200;
+      elapsedMs = 0;
+      document.querySelectorAll("#qaSpeedRow .qa-chip").forEach(c => c.classList.remove("active"));
+      chip.classList.add("active");
+      closeSheets();
+      showToast("⏱ Đã đổi nhịp trượt: " + (slideDurationMs / 1000).toFixed(1) + "s / slide");
+    });
+  });
+
+  document.getElementById("qaReplaceImgBtn").addEventListener("click", () => {
+    document.getElementById("qaSlideUpload").click();
+  });
+
+  document.getElementById("qaSlideUpload").addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    slides[activeIndex].hero = url;
+    slides[activeIndex].selfie = url;
+    buildCarouselDOM();
+    closeSheets();
+    showToast("🖼️ Đã nạp ảnh thử vào Slide #" + (activeIndex + 1));
+  });
+
+  document.getElementById("qaResetAllBtn").addEventListener("click", () => {
+    slides = DEFAULT_SLIDES.map(s => Object.assign({}, s));
+    slideDurationMs = 3200;
+    document.querySelectorAll("#qaSpeedRow .qa-chip").forEach(c => {
+      c.classList.toggle("active", c.getAttribute("data-ms") === "3200");
+    });
+    saveUser(null);
+    buildCarouselDOM();
+    applyLanguage("vi");
+    closeSheets();
+    showToast("🔄 Đã khôi phục trạng thái mặc định");
+  });
+
+  // Khởi tạo
+  buildCarouselDOM();
+  applyLanguage(currentLang);
+  renderAuthHeader();
+  requestAnimationFrame((ts) => {
+    lastTickTs = ts;
+    requestAnimationFrame(tickLoop);
+  });
+})();
+</script>
+</body>
+</html>
